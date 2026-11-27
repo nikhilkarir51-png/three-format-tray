@@ -10,13 +10,36 @@ class CellSpec:
 def make_cell(spec):
     return cf.cylinder(d=2 * spec.r_cell, h=spec.h_cell)
 
-def tray(spec, n=3, clearance=0.3, wall=4.0, thickness=6.0, depth=3.0):
+def tray(spec, n=3, clearance=0.3, wall=4.0,
+         thickness=6.0, depth=3.0, mount_extension=8.0):
+
     pocket_r = spec.r_cell + clearance
     pitch = 2 * pocket_r + wall
-    plate = cf.box(n * pitch + wall, 2 * pocket_r + 2 * wall, thickness)
-    pocket = cf.cylinder(d=2 * pocket_r, h=depth + 1).moved(z=thickness - depth)
+
+    plate_length = n * pitch + wall + 2 * mount_extension
+    plate_width = 2 * pocket_r + 2 * wall
+
+    plate = cf.box(plate_length, plate_width, thickness)
+
+    pocket = cf.cylinder(
+        d=2 * pocket_r, h=depth + 1
+    ).moved(z=thickness - depth)
+
     for i in range(n):
-        plate = plate - pocket.moved(x=(i - (n - 1) / 2) * pitch)
+        plate = plate - pocket.moved(
+            x=(i - (n - 1) / 2) * pitch
+        )
+
+    # Two mirrored mounting holes
+    hole = cf.cylinder(
+        d=5.0, h=thickness + 2
+    ).moved(z=-1)
+
+    hole_x = (n * pitch + wall) / 2 + mount_extension / 2
+
+    plate = plate - hole.moved(x=-hole_x)
+    plate = plate - hole.moved(x=hole_x)
+
     return plate
 
 cells = {
